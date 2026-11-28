@@ -1,29 +1,21 @@
-"""
-server.py - relays messages between clients.
-
-The server NEVER decrypts anything. It only sees ciphertext, which is exactly
-what an eavesdropper on the network would see. Its printout is your
-"man in the middle" demo window.
-"""
 import socket
 import threading
 
-HOST = "0.0.0.0"  # listen on all network interfaces (needed for other devices)
+HOST = "0.0.0.0"
 PORT = 5000
 
-clients = []                # all connected sockets
+clients = []
 clients_lock = threading.Lock()
 
 
 def broadcast(line: str, sender: socket.socket) -> None:
-    """Send a line to everyone except the person who wrote it."""
     with clients_lock:
         for client in list(clients):
             if client is not sender:
                 try:
                     client.sendall((line + "\n").encode("utf-8"))
                 except OSError:
-                    pass  # that client is gone; its own thread will clean up
+                    pass
 
 
 def handle_client(conn: socket.socket, addr) -> None:
@@ -57,7 +49,6 @@ def main() -> None:
             conn, addr = server.accept()
             with clients_lock:
                 clients.append(conn)
-            # one thread per client so they can all talk at once
             threading.Thread(target=handle_client, args=(conn, addr), daemon=True).start()
     except KeyboardInterrupt:
         print("\nShutting down.")
