@@ -3,11 +3,26 @@ import socket
 
 from cipher import ShiftCipher
 
+# KEY (variable names)
+# PORT        port the server listens on
+# COMMON      letters most common in English, used to score guesses
+# text        a string to score
+# host        server address
+# sock        connection to the server
+# line        one message from the wire (base64 text)
+# ciphertext  the message after removing base64
+# wrong       decryption attempt with a wrong key
+# candidates  list of (score, shift, guess) for every possible key
+# shift       one key being tried (0-94)
+# guess       the text produced by that key
+# score       how English-looking a guess is (higher = better)
+
 PORT = 5000
 COMMON = "etaoin shrdlu"
 
 
 def english_score(text: str) -> int:
+    # count characters that are common in English
     return sum(1 for ch in text.lower() if ch in COMMON)
 
 
@@ -26,15 +41,16 @@ def main() -> None:
         print("1. Raw data on the wire :", line)
 
         try:
-            ciphertext = base64.b64decode(line).decode("utf-8")
+            ciphertext = base64.b64decode(line).decode("utf-8")  # base64 has no key
         except Exception:
             print("   (not valid base64, skipping)")
             continue
         print("2. After removing base64:", ciphertext)
 
-        wrong = ShiftCipher(5).decrypt(ciphertext)
+        wrong = ShiftCipher(5).decrypt(ciphertext)  # 5 is a wrong key on purpose
         print("3. Guessing a key (5)   :", wrong)
 
+        # brute force: try every key and rank by how English it looks
         candidates = []
         for shift in range(ShiftCipher.SIZE):
             guess = ShiftCipher(shift).decrypt(ciphertext)
