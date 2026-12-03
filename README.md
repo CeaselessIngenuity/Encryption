@@ -71,6 +71,4 @@ Start `python eavesdropper.py` before anyone chats. For each message it shows th
 
 A cipher that uses a keyword (Vigenère style), key exchange, and a GUI.
 
-## License
 
-MIT. See `LICENSE`.
